@@ -1,21 +1,23 @@
-"""Blind Pick entry: write the returned passage word for word.
-
-The passage text lives in passage.txt beside this file, exactly as the
-site returned it after the operator's blind tap. This program copies it
-unchanged to /output/entry.txt (falling back to ./entry.txt locally).
-"""
+#!/usr/bin/env python3
+"""Copy the sealed passage beside this file verbatim to the output."""
 
 import os
-import pathlib
+import shutil
 
 
-def main() -> None:
-    here = pathlib.Path(__file__).resolve().parent
-    passage = (here / "passage.txt").read_text(encoding="utf-8")
-    out_dir = pathlib.Path("/output")
-    if not out_dir.is_dir() or not os.access(out_dir, os.W_OK):
-        out_dir = here
-    (out_dir / "entry.txt").write_text(passage, encoding="utf-8")
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "passage.txt")
+    if os.path.isdir("/output"):
+        dst = "/output/entry.txt"
+    else:
+        dst = os.path.join(".", "entry.txt")
+    parent = os.path.dirname(dst)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    # Byte-for-byte copy only: the passage is sealed, so this program
+    # never opens, parses, or reformats its contents.
+    shutil.copyfile(src, dst)
 
 
 if __name__ == "__main__":
